@@ -2,7 +2,7 @@
 // Aggregate repeated identities before extracting relative features.
 const splitNames = /\s+(?:and|&)\s+|\s*[,;|·•]\s*/i;
 const cue =
-  /\b(?:(?:written|posted|published|created|edited|contributed)\s+by|author(?:s)?|by)\s*:?\s+/i;
+  /\b(?:(?:written|posted|published|created|edited|contributed)\s+by|author(?:s)?|by|por|par|von|autor(?:a)?|auteur)\s*:?\s+/i;
 const profile =
   /\/(?:authors?|people|contributors?|profile|writers?|users?)\/|\/@[^/]+/i;
 const calendar =
@@ -20,15 +20,20 @@ export function bylines(meta, root, blocks, key) {
   const end = blocks.at(-1)?.element.nodeId || 1;
   const dates = Array.from(root.findAll("time"), (n) => n.nodeId);
   const people = new Map();
-  function add(s, source, n) {
+  let hasLabel = false;
+  function add(s, source, n, labeled = false) {
     if (!s || s.length > 400 || /^(?:https?:|\/)/.test(s)) return;
     const context = n?.context;
+    // Preserve literal names in structured metadata, including surnames
+    // beginning with a preposition. Translate only visible credit labels.
     const raw = s
       .trim()
       .replace(
         /^(?:(?:written|posted|created|published|contributed)\s+by|authors?|by)\b\s*[:\-]?\s*/i,
         "",
-      );
+      ).replace(/^(?:por|par|von|autor(?:a)?|auteur)\b\s*[:\-]?\s*/i,
+        prefix => n && (source === 7 || source === 8 || source === 6 ||
+          context.extractionClassFlags.has("byline")) ? "" : prefix);
     for (let v of raw.split(splitNames)) {
       v = v
         .replace(
@@ -38,6 +43,8 @@ export function bylines(meta, root, blocks, key) {
         .replace(/^[\s:·\[(]+|[\s\])]+$/g, "")
         .replace(/\s+/g, " ")
         .trim();
+      if ((source === 6 || source === 7 || source === 8) &&
+          /\d{1,2}h\d\d\b|\d\d:\d\d|\b(?:19|20)\d\d\b/.test(v)) continue;
       if (v.length > 110 || !/\p{L}/u.test(v)) continue;
       const k = key(v);
       let z = people.get(k);
@@ -61,6 +68,7 @@ export function bylines(meta, root, blocks, key) {
         };
         people.set(k, z);
       }
+      if (labeled) hasLabel = z.labeled = true;
       z.bits[source] = 1;
       z.hits++;
       if (!n) continue;
@@ -77,15 +85,15 @@ export function bylines(meta, root, blocks, key) {
       if (n.tag === "a") z.link++;
       const label = n.parent?.children;
       const prev = label?.[label.indexOf(n) - 1];
-      if (cue.test(s) || (typeof prev === "string" && /\bby\s*$/i.test(prev)))
+      if (labeled || cue.test(s) || (typeof prev === "string" && /\b(?:by|por|par|von)\s*$/i.test(prev)))
         z.by++;
       if (profile.test(n.attrs.href)) z.linkedName++;
       if (
-        context.extractionClassFlags.has("byline") ||
+        labeled || context.extractionClassFlags.has("byline") ||
         context.extractionClassFlags.has("author")
       )
         z.credit++;
-      if (n.attrs.rel === "author" || n.attrs.itemprop === "author") z.sig++;
+      if (labeled || n.attrs.rel === "author" || n.attrs.itemprop === "author") z.sig++;
     }
   }
   for (const r of meta.jsonldArticles)
@@ -105,6 +113,8 @@ export function bylines(meta, root, blocks, key) {
       )
     )
       add(a.content, 9);
+    if (n.tag === "h1" && a["data-author"] && !n.context.isHidden)
+      add(a["data-author"], 4, n, true);
     if (n.tag === "a" && /^mailto:/i.test(a.href)) add(n.readableText(), 19, n);
     if (
       n.tag === "meta" &&
@@ -163,6 +173,25 @@ export function bylines(meta, root, blocks, key) {
       n = b.element,
       f = b.context.extractionClassFlags;
     if (f.has("author") || f.has("byline")) add(s, 7, n);
+    // Explicit credit labels can be attached to the name without whitespace.
+    const label = /^(?:作者|著者|筆者|記者|记者|글쓴이|기자|작성자|автор|الكاتب|بقلم)\s*[:：]\s*([\p{L}\p{M} .’'-]{2,55})(?:$|\n|[|•])/iu.exec(s);
+    if (!b.isHidden && !b.context.inNav && !b.context.inFooter &&
+        !b.context.chromeClassFlags.has("comment") && !b.context.inAside &&
+        !b.context.inCode && !b.context.inForm && !b.context.inBlockquote) {
+      // A short Korean reporter signature can stand alone in a list
+      // or be followed by the reporter's address.
+      const reporter = /^([가-힣]{2,5})\s*기자(?:\s+[\w.+-]+@[\w.-]+)?$/.exec(s);
+      const nearby = f.has("author") || f.has("byline") ||
+        heading && Math.abs(heading - n.nodeId) < 24;
+      const credit = (nearby || b.context.inHeader || !heading && !lead ||
+        lead && n.nodeId < lead) && (label?.[1] || reporter?.[1]);
+      if (credit && credit.trim() && !/[.!?]$/.test(credit)) {
+        add(credit, 4, n, true);
+        const raw = people.get(key(s));
+        if (raw && !raw.bits.slice(0, 5).some(Boolean)) people.delete(key(s));
+        continue;
+      }
+    }
     const copy =
       /(?:©|copyright)\s*(?:\(c\)\s*)?(?:\d{4}(?:\s*[-–]\s*\d{2,4})?\s*)?([\p{L}][\p{L}\p{M}\x27’ -]{1,70}?)(?:[.,|•]|\s+all rights|$)/iu.exec(
         s,
@@ -179,7 +208,16 @@ export function bylines(meta, root, blocks, key) {
         /[|•·:—–-]\s*$/.test(s.slice(0, match.index)))
         ? match
         : null;
-    if (m) add(s.slice(m.index + m[0].length), 8, n);
+    if (m) {
+      const rest = s.slice(m.index + m[0].length);
+      // A short standalone credit ends at a line break, before contact
+      // links or other header controls.
+      const line = !m.index && !b.isHidden && !b.context.inNav &&
+        !b.context.inFooter && !b.context.chromeClassFlags.has("comment") &&
+        /^(\p{Lu}[\p{L}’'-]+(?: \p{Lu}[\p{L}’'-]+){1,3})\n/u.exec(rest);
+      if (line) add(line[1], 8, n, true);
+      else add(rest, 8, n);
+    }
     if (b.wordCount <= 5 && b.wordCount > 1 && /^[\p{L}\p{M} .’'-]+$/u.test(s))
       add(s, 12, n);
     if (m || f.has("author") || f.has("byline") || calendar.test(s)) {
@@ -191,6 +229,25 @@ export function bylines(meta, root, blocks, key) {
     if ((m || f.has("author") || f.has("byline")) && calendar.test(s)) {
       const date = s.match(/(?:\d{4}\s*[-–—·|,]?\s*)([^\d]+)$/);
       if (date) add(date[1], 13, n);
+    }
+  }
+  // A masthead link is a weak fallback. Retain it alongside a named
+  // contributor only if it has independent credit evidence.
+  if (hasLabel) {
+    for (const [k, z] of people) {
+      if (z.bits[21] && !z.by && !z.sig && !z.credit && !z.linkedName &&
+          !z.bits.slice(0, 6).some(Boolean)) people.delete(k);
+    }
+  }
+  // Prefer a byline's linked name over a longer copy including controls.
+  // Restrict this to names with an explicit cue and visible credit markup.
+  for (const z of people.values()) {
+    if (!z.by || !z.credit || !z.link || z.near >= 24 || !z.visible || z.comment ||
+        !/^[\p{L}\p{M} .’'-]{2,65}$/u.test(z.value)) continue;
+    z.bits[8] = 1;
+    for (const [k, other] of people) {
+      if (other.by && !other.link && !other.sig && !other.bits.slice(0, 5).some(Boolean) && other.credit &&
+          other.value.startsWith(z.value + " ")) people.delete(k);
     }
   }
   const all = [...people.values()],
@@ -213,6 +270,7 @@ export function bylines(meta, root, blocks, key) {
     const dist = (x) => (Number.isFinite(x) ? x : -1);
     return {
       value: s,
+      labeled: z.labeled,
       x: [
         ...z.bits,
         leads[i] === closest,

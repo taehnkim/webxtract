@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { minify } from "terser";
 import { build } from "esbuild";
 import { zlibAsync } from "@gfx/zopfli";
 import { skipRuns } from "./tokenizer.mjs";
@@ -64,7 +65,12 @@ for (const platform of ["node", "browser"]) {
       },
     ],
   });
-  const js = r.outputFiles[0].contents;
+  // Reuse short lexical names across scopes to improve gzip dictionary hits.
+  // No additional compression transforms or property mangling.
+  const { code } = await minify(r.outputFiles[0].text, {
+    module: true, ecma: 2022, compress: false,
+  });
+  const js = Buffer.from(code + "\n");
   const gzip = gzipSync(js, { level: 9 }).length;
   console.log(platform, js.length, gzip);
   fs.writeFileSync(output + platform + ".mjs", js);

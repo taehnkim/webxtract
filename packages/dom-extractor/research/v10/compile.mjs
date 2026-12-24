@@ -32,11 +32,11 @@ function inputs(remap) {
     for (let n = data[i++]; n > 0; n--) visit();
     all.push(fields);
   }
-  if (i !== data.length || all.length !== 10)
+  if (i !== data.length || ![10, 11].includes(all.length))
     throw Error("Unknown checkpoint layout");
   return remap ? data : all;
 }
-const [, title, author, date, root, semantic, structure, , passage] = inputs();
+const [, title, author, date, root, semantic, structure, , passage, , dateline = []] = inputs();
 const mask = new Set([...semantic, ...structure, ...passage]);
 // All three block forests must address the same
 // compact feature vector. Remap split indices only, never thresholds or leaves.
@@ -55,7 +55,8 @@ export const packedWeights = inputs([
   bodySlots,
   null,
 ]);
-const metadata = new Set([...title, ...date]);
+// Slot 49 also routes competing dates, even if a refit omits this split.
+const metadata = new Set([...title, ...date, ...dateline, 49]);
 function lower(source, name) {
   const ast = parse(source, { ecmaVersion: "latest", sourceType: "module" });
   const expr = (n) => source.slice(n.start, n.end);
@@ -95,7 +96,7 @@ function lower(source, name) {
     ) {
       if (n.arguments.length === 4) neighbors = n.arguments.map(expr);
       if (n.arguments.length === 2) window = n.arguments.map(expr);
-      if (expr(n) === "f.push(...doc)") end = n.end;
+      if (expr(n) === "f.push(...section)") end = n.end;
     }
     if (n.type === "AssignmentExpression" && expr(n.left) === "z.x") {
       const a = n.right.callee.object.elements;
@@ -125,7 +126,7 @@ function lower(source, name) {
       const a = n.value.callee.object.elements;
       const isName = name === "author.js",
         fixed = isName ? 23 : 12;
-      if (a.length + fixed - 1 !== (isName ? 70 : 48))
+      if (a.length + fixed - 1 !== (isName ? 70 : 51))
         throw Error("Unexpected metadata layout");
       a.slice(1).forEach((k, i) => {
         if (!(isName ? author : metadata).has(fixed + i))

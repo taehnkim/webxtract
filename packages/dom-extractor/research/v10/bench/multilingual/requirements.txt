@@ -1,0 +1,5 @@
+Babel==2.19.0
+regex==2026.12.23
+pyarrow==27.0.0
+tldextract==5.4.0
+numpy>=2

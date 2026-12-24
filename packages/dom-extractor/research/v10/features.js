@@ -82,7 +82,8 @@ function sources(meta, root, blocks, url, datelines) {
     path = decodeURIComponent(path);
   } catch {}
   const slug = new Set(key(path).split(" "));
-  const heading = key(root.find("h1")?.readableText());
+  const firstHeading = root.find("h1");
+  const heading = key(firstHeading?.readableText());
 
   const t = new Map(),
     d = new Map();
@@ -158,8 +159,17 @@ function sources(meta, root, blocks, url, datelines) {
     if (n.tag === "h3") add(t, n.readableText(), 11, n);
     if (n.tag === "time" || at.datetime)
       date(at.datetime || n.readableText(), 5, n);
-    if (n.tag === "h1" || n.tag === "h2")
-      add(t, n.readableText(), n.tag === "h1" ? 6 : 7, n);
+    if (n.tag === "h1" || n.tag === "h2") {
+      let label = n.readableText();
+      // Some headings combine an eyebrow or timestamp with a nested headline.
+      const headline = n.children.find(c => c.tag &&
+        /(?:^|[-_ ])(?:headline|title)(?:$| )/i.test(c.attrs.class));
+      const nested = headline && (n.find("time") || n.children.some(c => c.tag &&
+        /kicker|eyebrow|supertitle/i.test(c.attrs.class)));
+      if (nested) label = headline.readableText() || label;
+      const primary = n.tag === "h1" || (nested && n.context.inArticle && !firstHeading);
+      add(t, label, primary ? 6 : 7, n);
+    }
   }
   for (const b of blocks) {
     // A dateline may share a paragraph with the body after a line break.
@@ -170,11 +180,11 @@ function sources(meta, root, blocks, url, datelines) {
     const v = b.text,
       n = b.element,
       f = flags(b);
-    if (/\d{4}|\d\/\d{1,2}\/\d{2}/.test(v))
+    if (/[0-9٠-٩۰-۹０-９]{4}|\d\/\d{1,2}\/\d{2}/.test(v))
       date(v, f.has("publish") ? 6 : f.has("time") ? 7 : 8, n, b.linkWordCount > 0);
   }
   for (const b of datelines) date(b.text, 8, b.element);
-  const h = root.find("h1")?.nodeId || 0,
+  const h = firstHeading?.nodeId || 0,
     last = blocks.at(-1)?.element.nodeId || 1;
   const brand = key(meta.ogSiteName),
     page = key(meta.pageTitle),
@@ -226,6 +236,11 @@ function sources(meta, root, blocks, url, datelines) {
           map === d && !!pathDate && v.bits[9] === 1,
           !!id && social.includes(id),
           terms.length / Math.max(1, page.length),
+          !!n && !!h && n.nodeId >= h,
+          !!n && !!h && n.nodeId >= h && n.nodeId - h <= 40,
+          // A time next to a visible day is distinct from time embedded
+          // in an attribute or supplied by a different copy of that day.
+          !!n && map === d && /\d:\d\d/.test(n.readableText().slice(0, 120)),
         ].map(Number),
       };
     });

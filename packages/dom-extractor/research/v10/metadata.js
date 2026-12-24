@@ -35,7 +35,8 @@ export function refineMetadata(f, result, names, url) {
   let credit;
   // A publisher is not an implicit byline. Retain an organization when
   // credited in its own right, including in the heading or structured data.
-  const keep = names.filter(({ value: v, p }) => {
+  const keep = names.filter(({ value: v, p, labeled }) => {
+    if (labeled && result.authors.includes(v)) return true;
     if (p < 0.5 || /^#\w+\.\w+|^(published|updated)\s+\w+\s+\d/i.test(v))
       return false;
     if (

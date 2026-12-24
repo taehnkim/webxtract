@@ -2,6 +2,10 @@
 
 The base checkpoint shipped in the JavaScript package starting with 0.0.4. Release v0.0.7 adds a [passage model](#passage-model) and a [page classifier](#page-classifier) to that checkpoint. See [BENCHMARK.md](BENCHMARK.md) for the new blind comparison, compatibility results and limitations.
 
+## Multilingual checkpoint
+
+The 0.0.8 candidate adds a classifier for competing publication dates. See the [evaluation and limitations](../../../../docs/v0.0.8-multilingual.md) and [training procedure](bench/multilingual/README.md).
+
 ## v0.0.7 release comparison
 
 The new passage model recovers missed text. A separate classifier can reject a page as an article while keeping useful text. Markdown now supports opt-in YAML frontmatter. [Release notes](../../../../docs/v0.0.7.md)

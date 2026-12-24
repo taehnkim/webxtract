@@ -21,6 +21,12 @@ export const MONTH_MAP = Object.freeze({
   juni: 6, juli: 7, oktober: 10, okt: 10, dezember: 12, dez: 12,
   enero: 1, ene: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7,
   agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12, dic: 12,
+  janeiro: 1, fevereiro: 2, março: 3, marco: 3, maio: 5, junho: 6,
+  julho: 7, setembro: 9, set: 9, outubro: 10, out: 10, novembro: 11, dezembro: 12,
+  يناير: 1, فبراير: 2, مارس: 3, أبريل: 4, ابريل: 4, مايو: 5, يونيو: 6,
+  يوليو: 7, أغسطس: 8, اغسطس: 8, سبتمبر: 9, أكتوبر: 10, اكتوبر: 10, نوفمبر: 11, ديسمبر: 12,
+  январь: 1, февраль: 2, март: 3, апрель: 4, май: 5, июнь: 6,
+  июль: 7, август: 8, сентябрь: 9, октябрь: 10, ноябрь: 11, декабрь: 12,
   // Ukrainian and Russian use the genitive after a day number.
   січня: 1, лютого: 2, березня: 3, квітня: 4, травня: 5, червня: 6,
   липня: 7, серпня: 8, вересня: 9, жовтня: 10, листопада: 11, грудня: 12,
@@ -45,7 +51,7 @@ const ISO_DATETIME_RE =
 const ISO_DATE_RE =
   /(?<![\p{L}\p{N}_./:-])(?<y>199\d|20[0-3]\d)(?<sep>[-/])(?<m>\d{1,2})\k<sep>(?<d>\d{1,2})(?!\.\d)(?![\p{L}\p{N}_/-])/gu;
 const DOT_YMD_RE =
-  /(?<![\p{L}\p{N}_./:-])(?<y>199\d|20[0-3]\d)\.(?<m>\d{1,2})\.(?<d>\d{1,2})(?!\.\d)(?![\p{L}\p{N}_])/gu;
+  /(?<![\p{L}\p{N}_./:-])(?<y>199\d|20[0-3]\d)\.\s*(?<m>\d{1,2})\.\s*(?<d>\d{1,2})(?!\.\d)(?![\p{L}\p{N}_])/gu;
 const DOT_DMY_RE =
   /(?<![\p{L}\p{N}_./:-])(?<d>\d{1,2})\.(?<m>\d{1,2})\.(?<y>199\d|20[0-3]\d)(?!\.\d)(?![\p{L}\p{N}_])/gu;
 const FRENCH_LE_DMY_RE =
@@ -57,14 +63,14 @@ const MONTH_FIRST_RE = new RegExp(
   "giu"
 );
 const DAY_FIRST_RE = new RegExp(
-  `(?<![\\p{L}\\p{N}_./-])${WEEKDAY_OPT}(?<d>\\d{1,2})(?:st|nd|rd|th|er)?\\.?\\s+(?:de\\s+)?(?<mon>${MONTH_ALT})\\.?\\s*(?:(?:de\\s+|,\\s*)|\\s+)(?<y>199\\d|20[0-3]\\d)(?!\\d)`,
+  `(?:(?<![\\p{L}\\p{N}_./-])|(?<=\\d\\d:\\d\\d-))${WEEKDAY_OPT}(?<d>\\d{1,2})(?:st|nd|rd|th|er)?\\.?\\s+(?:de\\s+)?(?<mon>${MONTH_ALT})\\.?\\s*(?:(?:de\\s+|,\\s*)|\\s+)(?<y>199\\d|20[0-3]\\d)(?!\\d)`,
   "giu"
 );
 const YEAR_FIRST_TEXT_RE = new RegExp(
   `(?<![\\p{L}\\p{N}_./-])(?<y>199\\d|20[0-3]\\d)(?:\\s*,\\s*|\\s+)(?<mon>${MONTH_ALT})\\.?\\s+(?<d>\\d{1,2})(?:st|nd|rd|th|er)?(?!\\d)`,
   "giu"
 );
-const CJK_YMD_RE = /(?<y>199\d|20[0-3]\d)\s*年\s*(?<m>\d{1,2})\s*月\s*(?<d>\d{1,2})\s*日/gu;
+const CJK_YMD_RE = /(?<y>199\d|20[0-3]\d)\s*[年년]\s*(?<m>\d{1,2})\s*[月월]\s*(?<d>\d{1,2})\s*[日일]/gu;
 const NUMERIC_SLASH_RE =
   /(?<![\p{L}\p{N}_./:$%-])(?<a>\d{1,2})\/(?<b>\d{1,2})\/(?<y>199\d|20[0-3]\d|\d{2})(?!\.\d)(?![\p{L}\p{N}_/%$-])/gu;
 
@@ -146,12 +152,16 @@ function contextFlags(text, start, end, defaultPublished = false) {
 
 export function extractDateMentionsFromText(text) {
   if (!text) return [];
+  // Normalize decimal digits without changing offsets or the original evidence.
+  const original = text;
+  if (/[٠-٩۰-۹０-９]/.test(text))
+    text = text.replace(/[٠-٩۰-۹０-９]/g, c => String(c.charCodeAt(0) & 15));
   // Reject impossible date syntaxes before entering the Unicode grammars.
   const slash = text.includes("/"), dot = text.includes("."), dash = text.includes("-");
   const spelled = /\s/.test(text) && /199\d|20[0-3]\d/.test(text);
   const cands = [];
   const push = (prio, m, iso, kind, ambig = false, defPub = false) => {
-    if (iso) cands.push([prio, m.index, m.index + m[0].length, iso, m[0], kind, ambig, defPub]);
+    if (iso) cands.push([prio, m.index, m.index + m[0].length, iso, original.slice(m.index, m.index + m[0].length), kind, ambig, defPub]);
   };
 
   if (dash) for (const m of text.matchAll(ISO_DATETIME_RE)) {
@@ -176,7 +186,7 @@ export function extractDateMentionsFromText(text) {
     const mon = MONTH_MAP[m.groups.mon.toLowerCase()];
     if (mon) push(4, m, validateYmd(+m.groups.y, mon, +m.groups.d), "year_first_text");
   }
-  if (text.includes("年")) for (const m of text.matchAll(CJK_YMD_RE)) {
+  if (/[年년]/.test(text)) for (const m of text.matchAll(CJK_YMD_RE)) {
     push(4, m, validateYmd(+m.groups.y, +m.groups.m, +m.groups.d), "cjk_ymd");
   }
   if (dot) for (const m of text.matchAll(DOT_YMD_RE)) {
@@ -241,7 +251,7 @@ export function parseDateString(value, { allowEpoch = true } = {}) {
     if (ep) return ep;
   }
   // Every supported grammar requires a four-digit year or separated digits.
-  if (!/\d{4}|\d[/. -]\d/.test(s)) return null;
+  if (!/\d{4}|\d[/. -]\d|[٠-٩۰-۹０-９]{4}/.test(s)) return null;
   const mentions = extractDateMentionsFromText(s);
   // A notice can publish a rule today that takes effect later. Exclude
   // just the effective date, even when both dates share a dateline.

@@ -302,6 +302,26 @@ const prose = b => b.tag === "p" && contentBlock(b);
 function pageScore(f, scores) {
   const page = forests.page(f.doc);
   if (page >= 0.5 || page < 0.25) return page;
+  // An entire column can inherit a navigation or sidebar class. A unique
+  // headline, a subsequent dateline and multiple independently selected prose
+  // paragraphs must agree before a weak page decision can be overturned.
+  const h = f.doc[4] === 1 && f.date.length && f.root.find("h1")?.nodeId;
+  const line = h && f.date.find(({ node }) => node?.nodeId >= h &&
+    !node.context.isHidden && !node.context.inFooter && !node.context.inNav);
+  if (line && !f.meta.ogType?.startsWith("product")) {
+    let count = 0, words = 0, votes = 0;
+    for (let i = 0; i < scores.length; i++) {
+      const b = f.blocks[i], c = b.context;
+      if (scores[i] < 0.5 || b.tag !== "p" || b.element.nodeId < line.node.nodeId ||
+          b.isHidden || c.inNav || c.inFooter || c.inAside || c.inForm ||
+          b.wordCount < 15 || b.linkWordCount * 4 >= b.wordCount ||
+          !/[.!?。！？؟]/.test(b.text)) continue;
+      count++;
+      words += b.wordCount;
+      votes += scores[i];
+      if (count >= 2 && words >= 60 && votes / count >= 0.65) return votes / count;
+    }
+  }
   let parent, count = 0, sum = 0, words = 0;
   for (let i = 0; i < scores.length; i++) {
     const b = f.blocks[i];
@@ -456,7 +476,9 @@ function recoverProse(f, scores, page) {
     // A heading alone does not distinguish a list of cards from a story.
     // Require one main heading for short copy when multiple posts compete.
     const brief = anchored && corroborated && !f.meta.ogType?.startsWith("product") &&
-      (f.doc[6] <= 1 || f.doc[4] === 1 && !!f.meta.ogTitle);
+      (f.doc[6] <= 1 || f.doc[4] === 1 && (!!f.meta.ogTitle ||
+        f.date.length && b.context.inArticle && b.element.ancestors().some(
+          a => a.tag === "article" && a.find("h1") === heading)));
     if (!brief && words < (start === i ? 60 : 40)) continue;
     let confidence = page;
     if (page < 0.5) {
@@ -548,12 +570,31 @@ export async function extract(html, options = {}) {
   const p = intent < 0.047 ? intent : region;
   const isArticle = p >= 0.5;
   const enabled = hasRegion || formats.rich;
-  const title = enabled && best(f.title, forests.title),
-    date = enabled && best(publicationDates(f, url), forests.date);
+  const title = enabled && best(f.title, forests.title);
+  const dates = enabled ? publicationDates(f, url) : [];
+  // Competing visible datelines are common on pages with a masthead clock.
+  // Keep the original model for isolated or independently confirmed dates.
+  const competing = dates.length > 1 && forests.dateline &&
+    dates.some(c => c.x[49]) && // visible evidence close to the main heading
+    !dates.some(({ bits: b }) => b[0] || b[1] || b[4] || b[9] || b[10]);
+  // On small pages a site-wide clock can be as close to the headline
+  // as the dateline. A header inside the story remains eligible.
+  const local = competing && dates.some(c => c.x[49] && c.node?.context.inArticle);
+  const date = best(local ? dates.filter(({ node }) =>
+    !node?.context.inHeader || node.context.inArticle) : dates,
+    competing ? forests.dateline : forests.date);
   const names = enabled
     ? f.author.map((c) => ({ ...c, p: forests.author(c.x) }))
     : [];
   const credit = names.filter((c) => c.p >= 0.5);
+  // The learned name prior often abstains on short, unspaced names.
+  // Keep the original score and use an explicit, unique credit only
+  // when the model has no byline and no structured source competes.
+  if (!credit.length && names.length && !f.meta.metaAuthors.length &&
+      !f.meta.jsonldArticles.some(a => a.authors.length)) {
+    const labeled = names.filter(c => c.labeled);
+    if (labeled.length === 1) credit.push(labeled[0]);
+  }
   const presence = names.reduce((v, c) => Math.max(v, c.p), 0);
   if (!enabled) selected = [];
   if (fallback && !selected.length) {
