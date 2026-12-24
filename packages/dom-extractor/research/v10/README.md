@@ -4,7 +4,7 @@ The base checkpoint shipped in the JavaScript package starting with 0.0.4. Relea
 
 ## Multilingual checkpoint
 
-The 0.0.8 candidate adds a classifier for competing publication dates. See the [evaluation and limitations](../../../../docs/v0.0.8-multilingual.md) and [training procedure](bench/multilingual/README.md).
+The 0.0.8 candidate adds classifiers for competing publication dates and [Chinese, Korean and Japanese bylines](../../../../docs/v0.0.8-byline-review.md). See the [evaluation and limitations](../../../../docs/v0.0.8-multilingual.md) and [training procedure](bench/multilingual/README.md).
 
 ## v0.0.7 release comparison
 

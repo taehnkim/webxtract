@@ -41,9 +41,32 @@ The TSV files include each article URL, source ID, language, publisher domain, s
 
 Body is mean token F1. Title passes at F1 ≥ 0.90. Both use Unicode normalization and character bigrams for Chinese and Japanese. Authors require an exact normalized set, dates an exact calendar day. All four requires both text fields to reach 0.90 and both metadata fields to match. Unlabeled fields are excluded, including unknown authors. For example, only 204 general pages have all four references.
 
-These are repeatable regression sets. The general suite is separate from the historical 710-page RSS evaluation. Some multilingual byline labels identify publishers or include email addresses. Read the [label audit and limitations](../../../../../../docs/v0.0.8-multilingual.md) before interpreting scores. Keep new publishers aside for a future blind test.
+These are repeatable regression sets. The general suite is separate from the historical 710-page RSS evaluation. Some original multilingual byline labels identify publishers or include email addresses. Read the [original label audit and limitations](../../../../../../docs/v0.0.8-multilingual.md) before interpreting scores. Keep new publishers aside for a future blind test.
 
-# Reproducing the multilingual checkpoint
+## Reviewed bylines in rc.4
+
+The multilingual suite now applies [the review file](manifests/bylines.tsv) to Chinese, Korean and Japanese articles after verifying the original data. Use `--original-labels` to reproduce rc.3's uncorrected comparison. The general suite always uses its original references, even on overlapping pages.
+
+Each review has a stable ID, URL, publisher, split, evidence category and one of three statuses. Names are separated by a vertical bar. The exact author metric scores only `named` pages. `unsigned` measures whether the extractor correctly returned no personal byline. `unknown` excludes the byline from both measures. The 40 body-only pages remain body-only. A comparison is meaningful only when both bundles use the same review file.
+
+The audit used grouped inspection of archived HTML byline snippets, byline links, reporter signatures and datelines, plus programmatic checks for literal name evidence. Repeated templates were checked together. There was no independent second annotation pass. The named references retain credited writers, including pseudonyms and credited translators. They omit photo-only credits, incidental quotes, site editors, email addresses and job titles. A source or organization alone cannot establish a personal byline. Ambiguous and unverified examples stay unknown. The labels concern only the supplied snapshots. [Results and limits](../../../../../../docs/v0.0.8-byline-review.md)
+
+### Refit the signature classifier
+
+Follow the NewsXLM preparation and date fitting sections below through the command that creates `candidate.js`. That eleven-head checkpoint is the input to this step. Run the final build and tests only after fitting the signature classifier. The original unspecialized weights are required for retraining. The benchmark itself works from the committed bundles.
+
+```sh
+python "$b/reviewed.py" "$WORK/news/train.jsonl" > "$WORK/bylines.train"
+node "$d/credit_rows.mjs" "$WORK/bylines.train" > "$WORK/bylines.rows"
+python "$d/train_credit.py" "$WORK/candidate.js" "$WORK/bylines.rows" "$WORK/rc4.js"
+cp "$WORK/rc4.js" "$d/weights.js"
+npm run build
+npm test
+```
+
+The training export accepts only the frozen training IDs, checks publisher separation and rejects incomplete or duplicate inputs. Expect 301 pages, 7,091 candidate rows, 328 positive candidates and 139 bytes of additional tree data. The 221 development pages and 616 scored evaluation pages were excluded from fitting.
+
+## Reproducing the multilingual checkpoint
 
 Run these commands from `packages/dom-extractor` in a checkout with the package's dev dependencies installed. Keep corpora and the original, unspecialized ten-head checkpoint outside Git. The checked-in JavaScript bundles already include the trained candidate. The local workspace also retains the full training checkpoint under `research/v10/weights.js`, which is ignored by Git.
 

@@ -1,5 +1,6 @@
 import { pageFeatures } from "./page.js";
 import * as forests from "./forest.js";
+import { signatures } from "./signatures.js";
 import { features } from "./features.js";
 import { articleEdges, articleContent } from "./edges.js";
 import { cls, text, norm, find, urlOf } from "../../src/document-utils.js";
@@ -583,9 +584,18 @@ export async function extract(html, options = {}) {
   const date = best(local ? dates.filter(({ node }) =>
     !node?.context.inHeader || node.context.inArticle) : dates,
     competing ? forests.dateline : forests.date);
-  const names = enabled
+  let names = enabled
     ? f.author.map((c) => ({ ...c, p: forests.author(c.x) }))
     : [];
+  if (enabled && forests.signature) {
+    const writers = signatures(f).map(c => ({ ...c, labeled: true, p: forests.signature(c.x) }))
+      .filter(c => c.p >= 0.65);
+    if (writers.length) names = writers.some(n => n.x[8])
+      ? writers.filter(n => n.x[8]) : writers;
+    // A short headline can look like a person's name.
+    else if (title && /[一-鿿가-힣ぁ-ヿ]/.test(title.value))
+      names = names.filter(n => n.labeled || n.value !== title.value);
+  }
   const credit = names.filter((c) => c.p >= 0.5);
   // The learned name prior often abstains on short, unspaced names.
   // Keep the original score and use an explicit, unique credit only

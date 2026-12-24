@@ -1,0 +1,964 @@
+{
+  "node": "v25.2.1",
+  "candidate": {
+    "sha256": "0c3a3cbeacb193cc4bb31384eec4621bb7236fbae898b593cc54c1cbab3d8146",
+    "gzip_bytes": 98875
+  },
+  "baseline": {
+    "sha256": "8609ea29b5517a1a78ac8e5f535a9ca4bffe144cb71765495ccfb2a61c20e44e",
+    "gzip_bytes": 97523
+  },
+  "suites": {
+    "general": {
+      "pages": 661,
+      "domains": 427,
+      "manifest_sha256": "4092e5d14aa602fb308337c9f4ce45f5d450058498e38bd5a03fc9b7951a7db7",
+      "scores": {
+        "overall": {
+          "body": {
+            "n": 661,
+            "domains": 427,
+            "baseline": 89.01008251329877,
+            "candidate": 89.01008251329877,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 208,
+            "domains": 131,
+            "baseline": 86.53846153846155,
+            "candidate": 86.53846153846155,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 204,
+            "domains": 128,
+            "baseline": 77.94117647058823,
+            "candidate": 78.92156862745098,
+            "delta95": [
+              0.0,
+              2.577319587628866
+            ]
+          },
+          "date": {
+            "n": 208,
+            "domains": 131,
+            "baseline": 98.07692307692307,
+            "candidate": 98.07692307692307,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 204,
+            "domains": 128,
+            "baseline": 57.35294117647059,
+            "candidate": 57.84313725490197,
+            "delta95": [
+              0.0,
+              1.5789473684210527
+            ]
+          }
+        },
+        "source/fundus": {
+          "body": {
+            "n": 208,
+            "domains": 131,
+            "baseline": 93.44922824310538,
+            "candidate": 93.44922824310538,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 208,
+            "domains": 131,
+            "baseline": 86.53846153846155,
+            "candidate": 86.53846153846155,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 204,
+            "domains": 128,
+            "baseline": 77.94117647058823,
+            "candidate": 78.92156862745098,
+            "delta95": [
+              0.0,
+              2.577319587628866
+            ]
+          },
+          "date": {
+            "n": 208,
+            "domains": 131,
+            "baseline": 98.07692307692307,
+            "candidate": 98.07692307692307,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 204,
+            "domains": 128,
+            "baseline": 57.35294117647059,
+            "candidate": 57.84313725490197,
+            "delta95": [
+              0.0,
+              1.5789473684210527
+            ]
+          }
+        },
+        "source/web": {
+          "body": {
+            "n": 453,
+            "domains": 296,
+            "baseline": 86.97179926429264,
+            "candidate": 86.97179926429264,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": null,
+          "author": null,
+          "date": null,
+          "all4": null
+        }
+      }
+    },
+    "multilingual": {
+      "pages": 2933,
+      "domains": 234,
+      "manifest_sha256": "eb9a5907c4dec8a957e1acf1c8b2263bebc27012f0e6c6b1a717109954107946",
+      "scores": {
+        "overall": {
+          "body": {
+            "n": 2933,
+            "domains": 234,
+            "baseline": 89.1980248164457,
+            "candidate": 89.1980248164457,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 2844,
+            "domains": 206,
+            "baseline": 85.0914205344585,
+            "candidate": 85.0914205344585,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 1304,
+            "domains": 147,
+            "baseline": 33.97239263803681,
+            "candidate": 62.57668711656442,
+            "delta95": [
+              11.813953488372093,
+              44.661458333333336
+            ]
+          },
+          "date": {
+            "n": 2198,
+            "domains": 189,
+            "baseline": 87.76160145586897,
+            "candidate": 87.76160145586897,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 1072,
+            "domains": 141,
+            "baseline": 23.88059701492537,
+            "candidate": 46.36194029850746,
+            "delta95": [
+              6.199770378874857,
+              37.40771123872026
+            ]
+          },
+          "unsigned": {
+            "n": 181,
+            "domains": 8,
+            "baseline": 97.23756906077348,
+            "candidate": 97.23756906077348,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "source/blog": {
+          "body": {
+            "n": 120,
+            "domains": 1,
+            "baseline": 95.53088053997435,
+            "candidate": 95.53088053997435
+          },
+          "title": {
+            "n": 120,
+            "domains": 1,
+            "baseline": 85.0,
+            "candidate": 85.0
+          },
+          "author": {
+            "n": 120,
+            "domains": 1,
+            "baseline": 2.5,
+            "candidate": 100
+          },
+          "date": {
+            "n": 120,
+            "domains": 1,
+            "baseline": 100,
+            "candidate": 100
+          },
+          "all4": {
+            "n": 120,
+            "domains": 1,
+            "baseline": 2.5,
+            "candidate": 78.33333333333333
+          },
+          "unsigned": null
+        },
+        "source/body": {
+          "body": {
+            "n": 40,
+            "domains": 28,
+            "baseline": 79.29724512621327,
+            "candidate": 79.29724512621327,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": null,
+          "author": null,
+          "date": null,
+          "all4": null,
+          "unsigned": null
+        },
+        "source/fundus": {
+          "body": {
+            "n": 168,
+            "domains": 105,
+            "baseline": 93.62871628589838,
+            "candidate": 93.62871628589838,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 168,
+            "domains": 105,
+            "baseline": 86.30952380952381,
+            "candidate": 86.30952380952381,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 156,
+            "domains": 97,
+            "baseline": 80.12820512820514,
+            "candidate": 80.76923076923077,
+            "delta95": [
+              0.0,
+              2.0689655172413794
+            ]
+          },
+          "date": {
+            "n": 168,
+            "domains": 105,
+            "baseline": 98.21428571428571,
+            "candidate": 98.21428571428571,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 156,
+            "domains": 97,
+            "baseline": 60.89743589743589,
+            "candidate": 60.89743589743589,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "source/nx": {
+          "body": {
+            "n": 2605,
+            "domains": 100,
+            "baseline": 88.77258617303603,
+            "candidate": 88.77258617303603,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 2556,
+            "domains": 100,
+            "baseline": 85.01564945226917,
+            "candidate": 85.01564945226917,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 1028,
+            "domains": 49,
+            "baseline": 30.642023346303503,
+            "candidate": 55.447470817120625,
+            "delta95": [
+              10.699588477366255,
+              39.522821576763484
+            ]
+          },
+          "date": {
+            "n": 1910,
+            "domains": 83,
+            "baseline": 86.07329842931937,
+            "candidate": 86.07329842931937,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 796,
+            "domains": 43,
+            "baseline": 19.849246231155778,
+            "candidate": 38.69346733668342,
+            "delta95": [
+              4.407294832826747,
+              35.376344086021504
+            ]
+          },
+          "unsigned": {
+            "n": 181,
+            "domains": 8,
+            "baseline": 97.23756906077348,
+            "candidate": 97.23756906077348,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "ar": {
+          "body": {
+            "n": 299,
+            "domains": 12,
+            "baseline": 91.20244773857856,
+            "candidate": 91.20244773857856,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 299,
+            "domains": 12,
+            "baseline": 96.32107023411372,
+            "candidate": 96.32107023411372,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 65,
+            "domains": 4,
+            "baseline": 32.30769230769231,
+            "candidate": 32.30769230769231,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 136,
+            "domains": 8,
+            "baseline": 66.91176470588235,
+            "candidate": 66.91176470588235,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 55,
+            "domains": 3,
+            "baseline": 38.18181818181819,
+            "candidate": 38.18181818181819,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "de": {
+          "body": {
+            "n": 317,
+            "domains": 63,
+            "baseline": 86.13944801487008,
+            "candidate": 86.13944801487008,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 317,
+            "domains": 63,
+            "baseline": 45.42586750788644,
+            "candidate": 45.42586750788644,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 152,
+            "domains": 59,
+            "baseline": 51.31578947368421,
+            "candidate": 51.31578947368421,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 269,
+            "domains": 63,
+            "baseline": 96.6542750929368,
+            "candidate": 96.6542750929368,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 152,
+            "domains": 59,
+            "baseline": 37.5,
+            "candidate": 37.5,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "en": {
+          "body": {
+            "n": 341,
+            "domains": 44,
+            "baseline": 91.82288141509794,
+            "candidate": 91.82288141509794,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 341,
+            "domains": 44,
+            "baseline": 84.4574780058651,
+            "candidate": 84.4574780058651,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 164,
+            "domains": 34,
+            "baseline": 50.0,
+            "candidate": 50.0,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 321,
+            "domains": 43,
+            "baseline": 83.48909657320873,
+            "candidate": 83.48909657320873,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 164,
+            "domains": 34,
+            "baseline": 26.82926829268293,
+            "candidate": 26.82926829268293,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "es": {
+          "body": {
+            "n": 307,
+            "domains": 20,
+            "baseline": 92.43418105055842,
+            "candidate": 92.43418105055842,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 307,
+            "domains": 20,
+            "baseline": 67.42671009771986,
+            "candidate": 67.42671009771986,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 205,
+            "domains": 15,
+            "baseline": 27.80487804878049,
+            "candidate": 27.80487804878049,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 248,
+            "domains": 19,
+            "baseline": 80.24193548387096,
+            "candidate": 80.24193548387096,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 154,
+            "domains": 14,
+            "baseline": 14.285714285714285,
+            "candidate": 14.285714285714285,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "fr": {
+          "body": {
+            "n": 303,
+            "domains": 19,
+            "baseline": 93.97480228481677,
+            "candidate": 93.97480228481677,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 303,
+            "domains": 19,
+            "baseline": 99.00990099009901,
+            "candidate": 99.00990099009901,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 146,
+            "domains": 10,
+            "baseline": 55.47945205479452,
+            "candidate": 55.47945205479452,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 233,
+            "domains": 16,
+            "baseline": 95.27896995708154,
+            "candidate": 95.27896995708154,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 109,
+            "domains": 8,
+            "baseline": 66.97247706422019,
+            "candidate": 66.97247706422019,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "ja": {
+          "body": {
+            "n": 258,
+            "domains": 32,
+            "baseline": 85.37686132522964,
+            "candidate": 85.37686132522964,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 224,
+            "domains": 10,
+            "baseline": 81.69642857142857,
+            "candidate": 81.69642857142857,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 127,
+            "domains": 6,
+            "baseline": 3.149606299212598,
+            "candidate": 96.8503937007874,
+            "delta95": [
+              0.0,
+              96.97802197802197
+            ]
+          },
+          "date": {
+            "n": 224,
+            "domains": 10,
+            "baseline": 84.375,
+            "candidate": 84.375,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 127,
+            "domains": 6,
+            "baseline": 3.149606299212598,
+            "candidate": 74.80314960629921,
+            "delta95": [
+              0.0,
+              75.0
+            ]
+          },
+          "unsigned": {
+            "n": 92,
+            "domains": 2,
+            "baseline": 94.56521739130434,
+            "candidate": 94.56521739130434,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "ko": {
+          "body": {
+            "n": 206,
+            "domains": 12,
+            "baseline": 94.05696746778585,
+            "candidate": 94.05696746778585,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 200,
+            "domains": 6,
+            "baseline": 98.0,
+            "candidate": 98.0,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 167,
+            "domains": 6,
+            "baseline": 9.580838323353294,
+            "candidate": 97.60479041916167,
+            "delta95": [
+              61.6,
+              98.42105263157895
+            ]
+          },
+          "date": {
+            "n": 148,
+            "domains": 5,
+            "baseline": 64.86486486486487,
+            "candidate": 64.86486486486487,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 140,
+            "domains": 5,
+            "baseline": 0.7142857142857143,
+            "candidate": 62.857142857142854,
+            "delta95": [
+              0.0,
+              96.96969696969697
+            ]
+          },
+          "unsigned": {
+            "n": 27,
+            "domains": 3,
+            "baseline": 100,
+            "candidate": 100,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "pt": {
+          "body": {
+            "n": 300,
+            "domains": 11,
+            "baseline": 90.35408924244796,
+            "candidate": 90.35408924244796,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 300,
+            "domains": 11,
+            "baseline": 98.33333333333333,
+            "candidate": 98.33333333333333,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 123,
+            "domains": 7,
+            "baseline": 73.98373983739837,
+            "candidate": 73.98373983739837,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 137,
+            "domains": 9,
+            "baseline": 93.43065693430657,
+            "candidate": 93.43065693430657,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 48,
+            "domains": 5,
+            "baseline": 43.75,
+            "candidate": 43.75,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "ru": {
+          "body": {
+            "n": 304,
+            "domains": 17,
+            "baseline": 80.34674375693747,
+            "candidate": 80.34674375693747,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 304,
+            "domains": 17,
+            "baseline": 90.78947368421053,
+            "candidate": 90.78947368421053,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 14,
+            "domains": 4,
+            "baseline": 92.85714285714286,
+            "candidate": 92.85714285714286,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "date": {
+            "n": 184,
+            "domains": 11,
+            "baseline": 96.73913043478261,
+            "candidate": 96.73913043478261,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 14,
+            "domains": 4,
+            "baseline": 92.85714285714286,
+            "candidate": 92.85714285714286,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsigned": null
+        },
+        "zh": {
+          "body": {
+            "n": 298,
+            "domains": 7,
+            "baseline": 87.06109483087452,
+            "candidate": 87.06109483087452,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "title": {
+            "n": 249,
+            "domains": 7,
+            "baseline": 97.59036144578313,
+            "candidate": 97.59036144578313,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "author": {
+            "n": 141,
+            "domains": 5,
+            "baseline": 0,
+            "candidate": 75.88652482269504,
+            "delta95": [
+              60.989010989010985,
+              95.7983193277311
+            ]
+          },
+          "date": {
+            "n": 298,
+            "domains": 7,
+            "baseline": 100,
+            "candidate": 100,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          },
+          "all4": {
+            "n": 109,
+            "domains": 5,
+            "baseline": 0,
+            "candidate": 57.798165137614674,
+            "delta95": [
+              16.161616161616163,
+              94.64285714285714
+            ]
+          },
+          "unsigned": {
+            "n": 62,
+            "domains": 3,
+            "baseline": 100,
+            "candidate": 100,
+            "delta95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "review_sha256": "b05d223db337f81fb74aff0da8af2282ecb9df6926cdd2eb0478b110e076814d",
+      "latency_ms": {
+        "text": {
+          "pages": 500,
+          "p50": {
+            "baseline": 3.63550000000032,
+            "candidate": 3.6505420000012236
+          },
+          "p90": {
+            "baseline": 8.241749999999229,
+            "candidate": 8.334082999999737
+          },
+          "p95": {
+            "baseline": 9.689707999999882,
+            "candidate": 9.441875000000437
+          }
+        },
+        "markdown": {
+          "pages": 500,
+          "p50": {
+            "baseline": 5.046290999998746,
+            "candidate": 5.0743750000037835
+          },
+          "p90": {
+            "baseline": 12.142124999998487,
+            "candidate": 12.198875000001863
+          },
+          "p95": {
+            "baseline": 14.304457999998704,
+            "candidate": 14.423707999994804
+          }
+        }
+      }
+    }
+  }
+}

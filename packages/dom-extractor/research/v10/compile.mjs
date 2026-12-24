@@ -32,7 +32,7 @@ function inputs(remap) {
     for (let n = data[i++]; n > 0; n--) visit();
     all.push(fields);
   }
-  if (i !== data.length || ![10, 11].includes(all.length))
+  if (i !== data.length || ![10, 11, 12].includes(all.length))
     throw Error("Unknown checkpoint layout");
   return remap ? data : all;
 }
