@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import reviewed
 import sources
 from score import compare, score
 
@@ -25,8 +26,32 @@ class BenchmarkTests(unittest.TestCase):
     def test_missing_reference_is_unscored(self):
         r = dict(lang="zh", title=None, body="甲乙丙", author=[], gold=None)
         p = dict(b="甲乙丙", t="", a=[], d=None)
-        self.assertEqual(score(r, p), (1, None, None, None, None))
+        self.assertEqual(score(r, p), (1, None, None, None, None, None))
         self.assertEqual(score(r, {**p, "b": ""})[0], 0)
+
+    def test_byline_split_and_coverage(self):
+        train = reviewed.labels("train")
+        test = reviewed.labels("locked")
+        held = list(test.values()) + list(reviewed.labels("dev").values())
+        self.assertFalse(
+            {x["site"] for x in train.values()} & {x["site"] for x in held}
+        )
+        for r in sources.manifest("multilingual"):
+            if r["lang"] in ("zh", "ko", "ja") and r["source"] != "body":
+                self.assertIn(
+                    reviewed.apply(r, test)["review"], ("named", "unsigned", "unknown")
+                )
+        self.assertEqual(sum(r["status"] == "named" for r in test.values()), 435)
+        self.assertEqual(sum(r["status"] == "unsigned" for r in test.values()), 181)
+
+    def test_unsigned_is_scored_separately(self):
+        r = dict(
+            lang="ko", title=None, body="test", author=[], gold=None, review="unsigned"
+        )
+        p = dict(b="test", t="", a=[], d=None)
+        self.assertEqual(score(r, p)[2:], (None, None, None, 1))
+        self.assertEqual(score(r, {**p, "a": ["김서연"]})[-1], 0)
+        self.assertIsNone(score({**r, "review": "unknown"}, p)[-1])
 
     def test_pair_alignment(self):
         with tempfile.TemporaryDirectory() as d:

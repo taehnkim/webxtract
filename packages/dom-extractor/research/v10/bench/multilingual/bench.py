@@ -12,6 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import reviewed
 from score import compare
 from sources import HERE, manifest, restore
 
@@ -28,6 +29,17 @@ def arguments():
     )
     mode.add_argument("--multilingual", action="store_true", help="All ten languages")
     mode.add_argument("--all", action="store_true", help="Run both suites separately")
+    policy = p.add_mutually_exclusive_group()
+    policy.add_argument(
+        "--original-labels",
+        action="store_true",
+        help="Reproduce the original multilingual author annotations",
+    )
+    policy.add_argument(
+        "--reviewed",
+        action="store_true",
+        help="Use reviewed personal bylines for zh, ko and ja in the multilingual suite",
+    )
     p.add_argument("--lang", choices=LANGS, help="Select a single multilingual subset")
     p.add_argument(
         "--bundle",
@@ -53,6 +65,10 @@ def arguments():
     args = p.parse_args()
     if args.lang and (args.general or args.all):
         p.error("--lang selects the multilingual suite")
+    if args.reviewed and (
+        args.general or args.lang and args.lang not in ("zh", "ko", "ja")
+    ):
+        p.error("--reviewed applies to multilingual zh, ko and ja")
     if args.timing and not args.baseline:
         p.error("--timing needs --baseline")
     if not args.bundle.is_file():
@@ -108,6 +124,8 @@ def report(scores, paired):
     )
     width = 22 if paired else 15
     fields = ("Body F1", "Title", "Author", "Date", "All four")
+    if "unsigned" in scores["overall"]:
+        fields += ("Unsigned",)
     print(f"{'Group':<15}" + "".join(f"{k:>{width}}" for k in fields))
 
     def cell(v):
@@ -129,9 +147,18 @@ def run(suite, args, base, tmp):
         f"\n{suite} | {len(specs)} pages | {len({r['site'] for r in specs})} domains | verifying inputs",
         flush=True,
     )
+    reviews = (
+        reviewed.labels("locked")
+        if not args.original_labels
+        and suite == "multilingual"
+        and args.lang in (None, "zh", "ko", "ja")
+        else None
+    )
     corpus = tmp / "pages.jsonl"
     with corpus.open("w", encoding="utf8") as f:
         for row in restore(specs, args.cache, args.offline):
+            if reviews:
+                row = reviewed.apply(row, reviews)
             print(json.dumps(row, ensure_ascii=False), file=f)
     print("Running extraction…", flush=True)
     current = extract(args.bundle, corpus, tmp / "candidate.out")
@@ -150,6 +177,11 @@ def run(suite, args, base, tmp):
         ).hexdigest(),
         "scores": selected,
     }
+    if reviews:
+        result["review_sha256"] = hashlib.sha256(reviewed.PATH.read_bytes()).hexdigest()
+        print(
+            "Reviewed bylines. Unsigned = fraction correctly left empty, reported separately."
+        )
     if args.timing:
         raw = subprocess.check_output(
             ["node", HERE / "time.mjs", base, args.bundle, corpus]
@@ -173,7 +205,11 @@ def main():
     suites = (
         ["general", "multilingual"]
         if args.all
-        else ["multilingual" if args.multilingual or args.lang else "general"]
+        else [
+            "multilingual"
+            if args.multilingual or args.lang or args.reviewed
+            else "general"
+        ]
     )
     with tempfile.TemporaryDirectory() as folder:
         tmp = Path(folder)

@@ -31,7 +31,8 @@ def score(r, p):
     joint = None
     if None not in (body, title, credit, date):
         joint = int(body >= 0.9 and title and credit and date)
-    return body, title, credit, date, joint
+    unsigned = int(not p["a"]) if r.get("review") == "unsigned" else None
+    return body, title, credit, date, joint, unsigned
 
 
 def summarize(rows, seed, paired=True):
@@ -67,10 +68,12 @@ def summarize(rows, seed, paired=True):
 def compare(corpus, baseline, candidate):
     buckets = defaultdict(list)
     seen = set()
+    reviewed = False
     for r, a, b in zip(read(corpus), read(baseline), read(candidate), strict=True):
         if r["id"] != a["id"] or a["id"] != b["id"] or r["id"] in seen:
             raise ValueError("Unpaired or duplicate page")
         seen.add(r["id"])
+        reviewed |= "review" in r
         first = score(r, a)
         row = (r["site"], first, score(r, b) if baseline != candidate else first)
         for group in [
@@ -82,7 +85,10 @@ def compare(corpus, baseline, candidate):
     result = {}
     for group, rows in buckets.items():
         fields = {}
-        for i, field in enumerate(("body", "title", "author", "date", "all4")):
+        keys = ("body", "title", "author", "date", "all4")
+        if reviewed:
+            keys += ("unsigned",)
+        for i, field in enumerate(keys):
             fields[field] = summarize(
                 [(d, x[i], y[i]) for d, x, y in rows],
                 937 + i,
