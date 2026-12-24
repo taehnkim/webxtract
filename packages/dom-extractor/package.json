@@ -61,6 +61,7 @@
     "test": "node --test test/*.test.js",
     "prepack": "npm run build",
     "prepublishOnly": "npm run build && npm test",
+    "bench": "node scripts/bench.mjs",
     "bench:defuddle": "node scripts/defuddle.mjs"
   },
   "devDependencies": {

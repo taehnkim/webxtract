@@ -190,6 +190,19 @@ npm test
 
 Public checkouts use the compiled Node and browser bundles. To run the playground locally, start `node site/dev-server.mjs` from the repository root and open [localhost:4173](http://localhost:4173).
 
+### Run regression benchmarks
+
+From `packages/dom-extractor`, with [uv](https://docs.astral.sh/uv/) and curl installed, run the following after `npm install`.
+
+```sh
+npm run bench                              # 661 general pages
+npm run bench -- --multilingual             # 2,933 pages, ten language scores
+npm run bench -- --lang ko                  # Korean only
+npm run bench -- --all --baseline v0.0.7    # compare both suites
+```
+
+[Benchmark guide, dataset URLs and scoring](packages/dom-extractor/research/v10/bench/multilingual) · [General manifest](packages/dom-extractor/research/v10/bench/multilingual/manifests/general.tsv) · [Multilingual manifest](packages/dom-extractor/research/v10/bench/multilingual/manifests/multilingual.tsv)
+
 ## License
 
 [MIT](LICENSE). Bundled parser attributions are listed in [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt).

@@ -34,7 +34,7 @@ def score(r, p):
     return body, title, credit, date, joint
 
 
-def summarize(rows, seed):
+def summarize(rows, seed, paired=True):
     groups = defaultdict(list)
     for domain, x, y in rows:
         if x is not None:
@@ -51,7 +51,9 @@ def summarize(rows, seed):
         baseline=100 * mean(old),
         candidate=100 * mean(new),
     )
-    if len(groups) > 1:
+    if not paired:
+        del result["baseline"]
+    elif len(groups) > 1:
         rng = random.Random(seed)
         dist = []
         for _ in range(4000):
@@ -62,14 +64,15 @@ def summarize(rows, seed):
     return result
 
 
-def main(corpus, baseline, candidate):
+def compare(corpus, baseline, candidate):
     buckets = defaultdict(list)
     seen = set()
     for r, a, b in zip(read(corpus), read(baseline), read(candidate), strict=True):
         if r["id"] != a["id"] or a["id"] != b["id"] or r["id"] in seen:
             raise ValueError("Unpaired or duplicate page")
         seen.add(r["id"])
-        row = (r["site"], score(r, a), score(r, b))
+        first = score(r, a)
+        row = (r["site"], first, score(r, b) if baseline != candidate else first)
         for group in [
             "overall",
             r["lang"],
@@ -80,10 +83,14 @@ def main(corpus, baseline, candidate):
     for group, rows in buckets.items():
         fields = {}
         for i, field in enumerate(("body", "title", "author", "date", "all4")):
-            fields[field] = summarize([(d, x[i], y[i]) for d, x, y in rows], 937 + i)
+            fields[field] = summarize(
+                [(d, x[i], y[i]) for d, x, y in rows],
+                937 + i,
+                paired=baseline != candidate,
+            )
         result[group] = fields
-    print(json.dumps(result, indent=2))
+    return result
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    print(json.dumps(compare(*sys.argv[1:]), indent=2))
