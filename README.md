@@ -140,7 +140,23 @@ word_count: 47
 
 A blank line separates the header from the original Markdown body. The header includes available values for `title`, `author` (names joined with commas), `site`, `published` (the calendar day from `publishedAt`), `source`, `domain`, `language` and numeric `word_count`. Strings are quoted. Use a shareable HTTP(S) `url` for `source`. Query strings are included. URLs with embedded credentials are omitted.
 
-Both batch APIs accept the option. It only affects `markdown`. If you omit Markdown from `formats`, the flag has no effect. The metadata fields, plain text, cleaned HTML and word count stay the same.
+To customize a note, list the fields in output order, rename selected fields with `rename`, and append fixed properties with `extra`.
+
+```js
+const clip = await extract(html, {
+  url: 'https://example.org/blog/batched-writes',
+  formats: ['markdown'],
+  frontmatter: {
+    keys: ['title', 'published', 'source'],
+    rename: { published: 'date' },
+    extra: { type: 'web-clip', tags: ['reading', 'engineering'] },
+  },
+})
+```
+
+Omit `keys` to keep all default fields, or use `keys: []` for extras only. Missing metadata is skipped. If no properties remain, the Markdown has no header. Extra values can be strings, finite numbers, booleans or flat arrays of these values. Unknown fields and duplicate output names raise a `TypeError`.
+
+Both batch APIs accept the option. It only affects `markdown`. If you omit Markdown from `formats`, the option has no effect. The metadata fields, plain text, cleaned HTML and word count stay the same.
 
 ### Upgrading from v0.0.4
 

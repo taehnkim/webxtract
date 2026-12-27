@@ -1,11 +1,19 @@
 export type OutputFormat = "text" | "markdown" | "html";
 export type Formats = readonly OutputFormat[];
 
+export type FrontmatterKey = "title" | "author" | "site" | "published" | "source" | "domain" | "language" | "word_count";
+type Scalar = string | number | boolean;
+export interface FrontmatterTemplate {
+  keys?: readonly FrontmatterKey[];
+  rename?: Partial<Record<FrontmatterKey, string>>;
+  extra?: Record<string, Scalar | readonly Scalar[]>;
+}
+
 export interface ExtractOptions<F extends Formats = Formats> {
   /** Defaults to ["text"]. HTML and Markdown enable rich extraction. */
   formats?: F;
   /** Prepend YAML metadata to requested Markdown only. Defaults to false. */
-  frontmatter?: boolean;
+  frontmatter?: boolean | FrontmatterTemplate;
   url?: string | null;
 }
 

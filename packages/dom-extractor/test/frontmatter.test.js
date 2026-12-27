@@ -73,3 +73,41 @@ test("both batch APIs preserve opt-in Markdown and worker-specific URLs", async 
   assert.equal(rows[0].result.markdown, markdown);
   assert.equal(rows[1].result.markdown, markdown.replace(url, url + "2"));
 });
+
+test("templates order and rename fields and append note properties across APIs", async () => {
+  const options = { ...opts, frontmatter: {
+    keys: ["source", "title", "published"],
+    rename: { published: "date" },
+    extra: { type: "web-clip", tags: ["reading", "on"], pinned: false, rating: 0 },
+  } };
+  const { markdown } = await extract(html, { url, formats: opts.formats });
+  const expected = [
+    "---", 'source: "' + url + '"', 'title: "How to test a parser"', 'date: "2025-11-16"',
+    'type: "web-clip"', 'tags: ["reading","on"]', "pinned: false", "rating: 0", "---", "", markdown,
+  ].join("\n");
+  for (const run of [extract, browser])
+    assert.equal((await run(html, options)).markdown, expected);
+  assert.equal((await extractMany([html], options)).results[0].result.markdown, expected);
+  assert.equal((await parallel([{ html, url }], options))[0].result.markdown, expected);
+});
+
+test("templates default to all fields and quote custom names and values", async () => {
+  const extra = { "a:\n---": "x\n---\ny", yes: true };
+  const base = await extract(html, opts);
+  const note = await extract(html, { ...opts, frontmatter: { extra } });
+  assert.equal(note.markdown, base.markdown.replace("\n---\n\n",
+    '\n"a:\\n---": "x\\n---\\ny"\n"yes": true\n---\n\n'));
+  assert.equal(withFrontmatter({ wordCount: 0 }, null, "body", { keys: ["word_count"] }),
+    "---\nword_count: 0\n---\n\nbody");
+  const page = { ...opts, url: "https://user:pass@example.org/" };
+  const empty = await extract(html, { ...page, frontmatter: { keys: ["source"] } });
+  assert.equal(empty.markdown, (await extract(html, { ...page, frontmatter: false })).markdown);
+});
+
+test("invalid templates and conflicting names fail before extraction", async () => {
+  for (const frontmatter of [
+    [], { typo: [] }, { keys: "title" }, { keys: ["unknown"] }, { keys: ["title", "title"] },
+    { rename: { title: "site" } }, { rename: { source: "" } }, { extra: { title: "duplicate" } },
+    { extra: { tags: [{}] } }, { extra: { score: Infinity } }, { extra: null },
+  ]) await assert.rejects(extract(html, { frontmatter }), /frontmatter/);
+});

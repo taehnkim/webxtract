@@ -1,9 +1,10 @@
+import { validateFrontmatter } from "./frontmatter.js";
+
 // The text-only path keeps the article filter. Rich outputs share one tree.
 export function outputFormats(options) {
   if (options?.mode !== undefined)
     throw new TypeError("Use formats instead of mode");
-  if (options?.frontmatter !== undefined && typeof options.frontmatter !== "boolean")
-    throw new TypeError("frontmatter must be a boolean");
+  validateFrontmatter(options?.frontmatter);
   const formats = options?.formats;
   if (formats === undefined) return { text: true, rich: false };
   if (!Array.isArray(formats) || !formats.length)

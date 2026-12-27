@@ -626,7 +626,7 @@ export async function extract(html, options = {}) {
     );
     Object.assign(result, overrides);
     if (formats.markdown && options.frontmatter)
-      result.markdown = withFrontmatter(result, url, result.markdown);
+      result.markdown = withFrontmatter(result, url, result.markdown, options.frontmatter);
     if (!formats.text) delete result.bodyText;
     result.parseTime = Math.round(performance.now() - start);
   }
