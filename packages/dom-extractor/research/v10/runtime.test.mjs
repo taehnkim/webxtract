@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { Parser } from "htmlparser2";
 import { skipRuns } from "./tokenizer.mjs";
-import { parseHtml } from "../../src/html-tree.js";
+import { parseHtml, extractBlocks } from "../../src/html-tree.js";
 import { parseDateString } from "../../src/dates.js";
 
 async function acceleratedTokenizer() {
@@ -115,4 +115,17 @@ test("month and year must form a standalone date within the supported range", ()
   for (const text of ["2012", "January 1989", "31 February 2020", "In January 2012"]) {
     assert.equal(parseDateString(text), null);
   }
+});
+
+test("pathologically nested markup is flattened instead of overflowing the stack", () => {
+  const depth = 20000;
+  const html = "<html><body>" + "<div>".repeat(depth) +
+    "<article><h1>Title</h1><p>" + "Readable sentence. ".repeat(40) + "</p></article>" +
+    "</div>".repeat(depth) + "</body></html>";
+  const root = parseHtml(html);
+  const blocks = extractBlocks(root);
+  assert.ok(blocks.some((b) => b.text.startsWith("Readable sentence.")));
+  assert.ok(Math.max(...blocks.map((b) => b.domDepth)) <= 1025);
+  const shallow = parseHtml("<main><div><p>x</p></div></main>");
+  assert.equal(shallow.find("p").depth, 3);
 });

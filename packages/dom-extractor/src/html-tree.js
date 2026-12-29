@@ -890,6 +890,10 @@ function revealAntiFouc(root, visHidden) {
   unhide(best, true);
 }
 
+// Real pages stay far below this. A generated page that nests tens of
+// thousands of elements would otherwise overflow the call stack.
+const MAX_TREE_DEPTH = 1024;
+
 export function parseHtml(html) {
   const root = new V2Node("#document", {}, null, 0, 0, DEFAULT_CTX);
   root.index = new Map();
@@ -927,12 +931,17 @@ export function parseHtml(html) {
         else if (tag === "optgroup") closeTagInScope(OPTGROUP_SET, OPTGROUP_SCOPE_BARRIERS);
         else if (tag === "body") closeTagInScope(HEAD_SET, ROOT_BARRIERS);
 
-        const parent = stack[stack.length - 1];
+        // Markup nested deeper than MAX_TREE_DEPTH keeps its parse state, so end
+        // tags still match, but its nodes join the deepest allowed ancestor.
+        // Every recursive pass over the tree then has a bounded depth.
+        const open = stack[stack.length - 1];
+        const parent = open.host || open;
         const a = attribs || {};
-        const ctx = computeElementContext(tag, a, parent.context, classCache);
+        const ctx = computeElementContext(tag, a, open.context, classCache);
         const node = new V2Node(tag, a, parent, parent.depth + 1, nextId++, ctx);
+        if (parent.depth >= MAX_TREE_DEPTH) node.host = parent;
         if (
-          !parent.context.isHidden &&
+          !open.context.isHidden &&
           ctx.isHidden &&
           !("hidden" in a) &&
           (a["aria-hidden"] || "").trim().toLowerCase() !== "true" &&
@@ -953,8 +962,8 @@ export function parseHtml(html) {
       },
       ontext(data) {
         if (!data) return;
-        const parent = stack[stack.length - 1];
-        const kids = parent.children;
+        const open = stack[stack.length - 1];
+        const kids = (open.host || open).children;
         if (kids.length > 0 && typeof kids[kids.length - 1] === "string") {
           kids[kids.length - 1] += data;
         } else {
