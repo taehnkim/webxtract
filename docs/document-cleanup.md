@@ -52,7 +52,7 @@ These buckets are disjoint and counted in order. Neither Markdown output contain
 
 The default article title, authors, date, body and rejection decision were identical on all 650 pages. Seven document outputs changed without changing any of the four pass decisions. The 250 upstream fixtures are development data. A pass means at least 0.90 normalized token F1, which ignores ordering, punctuation and formatting. See [document mode](document-mode.md) for the fixture runner.
 
-The paired timing test alternated build order on each of 760 saved articles, then reversed it for a second pass. Each build had 60 warmups. Times use Node 26.4 on an Apple M4 Pro without network or file reads in the timed region. A separate offline run of Defuddle on 801 pages including guides had a 63.31 ms median. API work and output formats differ.
+The paired timing test alternated build order on each of 760 saved articles, then reversed it for a second pass. Each build had 60 warmups. Times were measured with Node 26.4 on an Apple M4 Pro without network or file reads in the timed region. A separate offline run of Defuddle on 801 pages including guides had a 63.31 ms median. API work and output formats differ.
 
 ## New publisher-feed benchmark
 
