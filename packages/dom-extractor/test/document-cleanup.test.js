@@ -53,6 +53,24 @@ test("semantic tables retain headers, caption, spans, footnotes and breaks", asy
     "5",
   );
 });
+test('rowspan="0" spans the remaining rows of its row group', async () => {
+  const r = await read(
+    '<table><thead><tr><th>Group</th><th>Drink</th><th>Cost</th></tr></thead>' +
+      '<tbody><tr><th scope="rowgroup" rowspan="0">Fruit</th><td>Tea</td><td>3</td></tr>' +
+      "<tr><td>Coffee</td><td>4</td></tr><tr><td>Juice</td><td>5</td></tr></tbody>" +
+      '<tfoot><tr><td colspan="3">Total</td></tr></tfoot></table>',
+  );
+  const html = dom(r.html),
+    md = dom(marked.parse(r.markdown));
+  assert.ok(html.querySelector('tbody th[scope=rowgroup][rowspan="3"]'));
+  const rows = [...md.querySelectorAll("tbody tr")];
+  assert.equal(rows.length, 3);
+  for (const tr of rows) assert.equal(tr.children.length, 3);
+  assert.equal(rows[1].children[0].textContent, "");
+  assert.equal(rows[1].children[1].textContent, "Coffee");
+  assert.equal(rows[2].children[1].textContent, "Juice");
+});
+
 test("two independent role and CSS tables preserve alignment without reclassifying cards", async () => {
   const r =
     await read(`<div role="table"><div role="row"><div role="columnheader">Tier</div><div role="columnheader">Cost</div></div>

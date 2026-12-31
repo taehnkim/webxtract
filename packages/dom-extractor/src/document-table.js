@@ -27,6 +27,12 @@ const span = (a, k) => {
   const x = Number(a[k] ?? a["aria-" + k]);
   return Number.isInteger(x) && x >= 1 && x <= 1000 ? x : 1;
 };
+// In HTML, rowspan="0" spans every remaining row in the row group. Keep
+// it as 0 here and resolve it once the matrix rows are known.
+const rowspan = (a) =>
+  typeof a.rowspan === "string" && /^\+?0+$/.test(a.rowspan.trim())
+    ? 0
+    : span(a, "rowspan");
 const markedRow = (cells) => "| " + cells.join(" | ") + " |";
 
 // Native and ARIA tables plus conservative repeated row/cell grids.
@@ -121,12 +127,13 @@ export function documentTable(n, render, records) {
       next.slice(1).some((q) => norm(text(q)))
     )
       continue;
-    const group =
+    const rowGroup =
       row.tag === "thead"
-        ? row.tag
+        ? row
         : row
             .ancestors()
-            .find((v) => v === n || /^(thead|tfoot|tbody)$/.test(v.tag))?.tag;
+            .find((v) => v === n || /^(thead|tfoot|tbody)$/.test(v.tag));
+    const group = rowGroup?.tag;
     const section =
       group === "thead" || group === "tfoot"
         ? group
@@ -199,15 +206,25 @@ export function documentTable(n, render, records) {
         tag: header ? "th" : "td",
         scope,
         colspan: span(a, "colspan"),
-        rowspan: span(a, "rowspan"),
+        rowspan: rowspan(a),
         plain: value.plain,
         unfolded: value.md,
         md,
       });
     }
-    matrix.push({ section, line });
+    matrix.push({ section, line, rowGroup });
   }
   if (!matrix.length) return;
+  // Resolve rowspan="0" to the rows left in its row group, so the pipe
+  // projection reserves those slots and the HTML keeps the same span.
+  for (const [i, row] of matrix.entries())
+    for (const cell of row.line)
+      if (cell.rowspan === 0) {
+        let end = i + 1;
+        while (end < matrix.length && matrix[end].rowGroup === row.rowGroup)
+          end++;
+        cell.rowspan = end - i;
+      }
   if (!matrix.some((r) => r.line.some((c) => c.md))) return pair();
   const cap = kids(n).find((q) => q.tag === "caption");
   const caption = cap ? cleaned(render(cap)) : pair();
