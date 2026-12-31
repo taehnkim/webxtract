@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { parseHTML } from "linkedom";
 import { marked } from "marked";
 import { extract } from "../dist/index.js";
+import { parseHtml } from "../src/html-tree.js";
+import { renderDocument } from "../src/document.js";
 
 const read = (body) =>
   extract("<article>" + body + "</article>", {
@@ -13,6 +15,29 @@ const dom = (source) =>
   parseHTML("<html><body>" + source + "</body></html>").document;
 const projections = (r) => [r.bodyText, r.markdown, r.html];
 const occurrences = (str, value) => str.split(value).length - 1;
+
+test("keep list prose with inline fragment links but drop a table of contents", () => {
+  const steps = ["Read the", "Check the", "Open the", "First review the"];
+  const menu = steps.map((_, i) => `<li><a href="#s${i}">Section ${i}</a></li>`);
+  // Keep the items adjacent so the words at list boundaries are counted separately.
+  const prose = steps.map(
+    (step, i) => `<li>${step} <a href="#s${i}">user guide</a>.</li>`,
+  );
+  const root = parseHtml(
+    `<article><ul>${menu.join("")}</ul><ul>${prose.join("")}</ul></article>`,
+  );
+  const result = renderDocument(
+    root, "", { authors: [], bodyBlockIds: [] }, [], {}, [],
+    () => ({ main: root.order[0], bounds: new Set() }),
+    (_, plain) => plain,
+    { text: true, markdown: true, html: true },
+  );
+  for (const value of projections(result)) {
+    assert.equal(occurrences(value, "user guide"), 4);
+    assert.doesNotMatch(value, /Section/);
+  }
+  assert.equal(dom(result.html).querySelectorAll("li a").length, 4);
+});
 
 test("only redundant presentation labels disappear, including in plain text", async () => {
   const row = '<tr><th scope="row">Sensor</th><td>37</td></tr>';

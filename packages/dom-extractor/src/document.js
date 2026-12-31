@@ -1057,11 +1057,14 @@ export function renderDocument(
       );
       if (blocks.length) return join(blocks.map((pre) => render(pre)));
     }
-    if (t === "ul" && find(n, (v) => v.tag === "ul")) {
+    // A table of contents is mostly links. Prose can cite the same sections.
+    if (t === "ul") {
       const links = Array.from(n.iterElements()).filter((v) => v.tag === "a");
       if (
         links.length >= 4 &&
-        links.every((v) => v.attrs.href?.startsWith("#"))
+        links.every((v) => v.attrs.href?.startsWith("#")) &&
+        links.reduce((sum, v) => sum + wordCount(v.spacedText()), 0) * 2 >=
+          wordCount(n.spacedText())
       )
         return pair();
     }
